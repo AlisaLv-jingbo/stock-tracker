@@ -1,0 +1,108 @@
+/* 物品详情样式 */
+.page-container {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 80rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 详情图片 */
+.detail-image-wrap {
+  width: 100%;
+  height: 500rpx;
+  background: #f0f0f0;
+}
+
+.detail-image {
+  width: 100%;
+  height: 100%;
+}
+
+/* 信息卡片 */
+.info-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 28rpx 24rpx;
+  margin: 16rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.info-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.card-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 16rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.info-row {
+  display: flex;
+  padding: 12rpx 0;
+}
+
+.info-label {
+  width: 140rpx;
+  font-size: 26rpx;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.info-value {
+  font-size: 26rpx;
+  color: #333;
+  flex: 1;
+}
+
+.text-danger {
+  color: #C62828 !important;
+}
+
+.text-warning {
+  color: #E65100 !important;
+}
+
+.remark-text {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* 操作按钮 */
+.action-buttons {
+  margin: 40rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.action-buttons button {
+  width: 100%;
+}
+
+.action-buttons .btn-danger {
+  background: #fff;
+  color: #e74c3c;
+  border: 1rpx solid #e74c3c;
+}

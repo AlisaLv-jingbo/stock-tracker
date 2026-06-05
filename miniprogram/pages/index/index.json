@@ -1,0 +1,6 @@
+{
+  "usingComponents": {},
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#f7f8fc",
+  "navigationBarTitleText": "囤货记录"
+}

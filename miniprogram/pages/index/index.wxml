@@ -1,0 +1,111 @@
+<!-- 首页 - 物品列表 -->
+<view class="page-container">
+  
+  <!-- 过期提醒横幅 -->
+  <view class="expire-banner" wx:if="{{expireSummary.expired > 0 || expireSummary.warning > 0}}">
+    <text class="banner-icon">⚠️</text>
+    <text class="banner-text">
+      <text wx:if="{{expireSummary.expired > 0}}" class="banner-danger">{{expireSummary.expired}} 件已过期</text>
+      <text wx:if="{{expireSummary.expired > 0 && expireSummary.warning > 0}}">，</text>
+      <text wx:if="{{expireSummary.warning > 0}}" class="banner-warning">{{expireSummary.warning}} 件即将过期</text>
+    </text>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索物品名称..." value="{{keyword}}" bindinput="onSearchInput" bindconfirm="onSearch" />
+      <text class="search-clear" wx:if="{{keyword}}" bindtap="onClearSearch">✕</text>
+    </view>
+    <view class="search-filter {{showFilter ? 'active' : ''}}" bindtap="toggleFilter">
+      <text>筛选</text>
+    </view>
+  </view>
+
+  <!-- 筛选面板 -->
+  <view class="filter-panel" wx:if="{{showFilter}}">
+    <!-- 过期状态筛选 -->
+    <view class="filter-section">
+      <text class="filter-label">过期状态</text>
+      <view class="filter-tags">
+        <view class="filter-tag {{filterStatus === 'expired' ? 'tag-danger' : ''}}" data-status="expired" bindtap="onFilterStatus">
+          已过期
+        </view>
+        <view class="filter-tag {{filterStatus === 'warning' ? 'tag-warning' : ''}}" data-status="warning" bindtap="onFilterStatus">
+          即将过期
+        </view>
+        <view class="filter-tag {{filterStatus === 'normal' ? 'tag-ok' : ''}}" data-status="normal" bindtap="onFilterStatus">
+          正常
+        </view>
+      </view>
+    </view>
+
+    <!-- 分类筛选 -->
+    <view class="filter-section">
+      <text class="filter-label">按分类筛选</text>
+      <view class="filter-tags">
+        <view wx:for="{{parentCategories}}" wx:key="_id" 
+          class="filter-tag category-tag {{filterCategoryId === item._id ? 'tag-primary' : ''}}"
+          data-id="{{item._id}}" bindtap="onFilterCategory">
+          {{item.icon}} {{item.name}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 物品列表 -->
+  <view class="item-list">
+    <view class="list-header" wx:if="{{items.length > 0}}">
+      <text class="list-count">共 {{total}} 件物品</text>
+    </view>
+
+    <view wx:for="{{items}}" wx:key="_id" class="item-card" data-id="{{item._id}}" bindtap="onItemTap">
+      <view class="item-image-wrap">
+        <image class="item-image" src="{{item.imageUrl || '../../images/default_item.png'}}" mode="aspectFill" />
+      </view>
+      <view class="item-info">
+        <view class="item-name-row">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-tag tag tag-{{item.expiryStatus === 'expired' ? 'red' : (item.expiryStatus === 'warning' ? 'orange' : 'green')}}">
+            {{item.expiryStatus === 'expired' ? '已过期' : (item.expiryStatus === 'warning' ? '即将过期' : '正常')}}
+          </text>
+        </view>
+        <view class="item-detail-row">
+          <text class="item-brand">{{item.brand || '未设置品牌'}}</text>
+          <text class="item-capacity" wx:if="{{item.capacity}}">{{item.capacity}}</text>
+        </view>
+        <view class="item-expiry">
+          <text class="expiry-label">过期: {{item.expiryDate || '未设置'}}</text>
+          <text class="expiry-days" wx:if="{{item.expiryDate}}">({{item.expiryText}})</text>
+        </view>
+        <view class="item-category-tags">
+          <text wx:for="{{parentCategories}}" wx:key="_id" wx:if="{{item.categoryId && item.categoryId.indexOf(item._id) > -1}}">
+            <text class="tag tag-blue">{{item.name}}</text>
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+    <view class="load-more" wx:elif="{{!hasMore && items.length > 0}}">
+      <text>— 已加载全部 —</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && items.length === 0}}">
+      <text class="empty-icon">📦</text>
+      <text class="empty-text">还没有囤货记录</text>
+      <text class="empty-subtext">点击下方按钮添加你的第一件囤货</text>
+      <button class="btn-primary" bindtap="onAddItem">+ 添加物品</button>
+    </view>
+  </view>
+
+  <!-- 浮动添加按钮 -->
+  <view class="float-btn" bindtap="onAddItem">
+    <text>+</text>
+  </view>
+</view>

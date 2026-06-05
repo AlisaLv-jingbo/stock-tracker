@@ -1,0 +1,198 @@
+/* 分类管理样式 */
+.page-container {
+  min-height: 100vh;
+  padding-bottom: 120rpx;
+}
+
+/* 分类列表 */
+.category-list {
+  padding: 16rpx 24rpx;
+}
+
+/* 大类 */
+.parent-category {
+  background: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.parent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.parent-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.parent-icon {
+  font-size: 36rpx;
+  margin-right: 12rpx;
+}
+
+.parent-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.child-count {
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 8rpx;
+}
+
+.parent-actions, .sub-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.action-btn {
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 6rpx;
+}
+
+.action-btn.edit {
+  color: #4A90D9;
+  background: #E3F2FD;
+}
+
+.action-btn.delete {
+  color: #e74c3c;
+  background: #FFEBEE;
+}
+
+/* 小类 */
+.sub-list {
+  padding: 0 24rpx;
+}
+
+.sub-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f8f8f8;
+}
+
+.sub-item:last-child {
+  border-bottom: none;
+}
+
+.sub-name {
+  font-size: 26rpx;
+  color: #333;
+}
+
+/* 添加小类按钮 */
+.add-sub-btn {
+  padding: 16rpx 24rpx;
+  text-align: center;
+  border-top: 1rpx solid #f5f5f5;
+}
+
+.add-sub-btn text {
+  font-size: 24rpx;
+  color: #4A90D9;
+}
+
+/* 底部按钮 */
+.bottom-action {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20rpx 24rpx;
+  background: #fff;
+  box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+
+.bottom-action button {
+  width: 100%;
+}
+
+/* 弹窗 */
+.dialog-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+}
+
+.dialog {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  z-index: 201;
+  padding: 0 32rpx 40rpx;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.dialog-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.dialog-close {
+  font-size: 28rpx;
+  color: #999;
+  padding: 8rpx;
+}
+
+.dialog-body {
+  padding: 24rpx 0;
+}
+
+.dialog-footer {
+  padding-top: 16rpx;
+}
+
+.dialog-footer button {
+  width: 100%;
+}
+
+/* 图标选择 */
+.icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.icon-item {
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  background: #F5F7FA;
+  font-size: 36rpx;
+}
+
+.icon-item.active {
+  background: #E3F2FD;
+  border: 2rpx solid #4A90D9;
+}

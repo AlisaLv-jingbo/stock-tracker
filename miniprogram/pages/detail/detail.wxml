@@ -1,0 +1,79 @@
+<!-- 物品详情 -->
+<view class="page-container">
+  
+  <!-- 加载中 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="detail-content" wx:elif="{{item}}">
+    
+    <!-- 物品图片 -->
+    <view class="detail-image-wrap" wx:if="{{item.imageUrl}}">
+      <image class="detail-image" src="{{item.imageUrl}}" mode="aspectFill" />
+    </view>
+
+    <!-- 基本信息卡片 -->
+    <view class="info-card">
+      <view class="info-header">
+        <text class="info-name">{{item.name}}</text>
+        <text class="tag tag-{{expiryStatus === 'expired' ? 'red' : (expiryStatus === 'warning' ? 'orange' : 'green')}}">
+          {{expiryStatus === 'expired' ? '已过期' : (expiryStatus === 'warning' ? '即将过期' : '正常')}}
+        </text>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">品牌</text>
+        <text class="info-value">{{item.brand || '未设置'}}</text>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">容量/规格</text>
+        <text class="info-value">{{item.capacity || '未设置'}}</text>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">数量</text>
+        <text class="info-value">{{item.quantity || 1}} 件</text>
+      </view>
+    </view>
+
+    <!-- 分类信息卡片 -->
+    <view class="info-card">
+      <view class="card-title">分类信息</view>
+      <view class="info-row">
+        <text class="info-label">小类</text>
+        <text class="info-value">{{item.categoryName || '未分类'}}</text>
+      </view>
+    </view>
+
+    <!-- 日期信息卡片 -->
+    <view class="info-card">
+      <view class="card-title">日期信息</view>
+      <view class="info-row">
+        <text class="info-label">购买日期</text>
+        <text class="info-value">{{item.purchaseDate || '未设置'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">过期日期</text>
+        <text class="info-value {{expiryStatus === 'expired' ? 'text-danger' : (expiryStatus === 'warning' ? 'text-warning' : '')}}">
+          {{item.expiryDate || '未设置'}}
+          <text wx:if="{{item.expiryDate}}">（{{expiryText}}）</text>
+        </text>
+      </view>
+    </view>
+
+    <!-- 备注卡片 -->
+    <view class="info-card" wx:if="{{item.remark}}">
+      <view class="card-title">备注</view>
+      <text class="remark-text">{{item.remark}}</text>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-buttons">
+      <button class="btn-primary" bindtap="onEdit">编辑物品</button>
+      <button class="btn-danger" bindtap="onDelete">删除物品</button>
+    </view>
+
+  </view>
+</view>

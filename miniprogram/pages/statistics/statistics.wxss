@@ -1,0 +1,116 @@
+/* 统计页面样式 */
+.page-container {
+  min-height: 100vh;
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 80rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 总体概览 */
+.overview-section {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 16rpx 12rpx;
+  gap: 12rpx;
+}
+
+.overview-card {
+  flex: 1;
+  min-width: calc(50% - 12rpx);
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  text-align: center;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.overview-number {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+
+.overview-label {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.overview-card.total .overview-number { color: #4A90D9; }
+.overview-card.normal .overview-number { color: #2E7D32; }
+.overview-card.warning .overview-number { color: #E65100; }
+.overview-card.expired .overview-number { color: #C62828; }
+
+/* 分类统计 */
+.section-title-row {
+  padding: 24rpx 32rpx 12rpx;
+}
+
+.section-title-text {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.category-stats {
+  padding: 0 24rpx 40rpx;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.stat-left {
+  display: flex;
+  align-items: center;
+}
+
+.stat-icon {
+  font-size: 36rpx;
+  margin-right: 16rpx;
+}
+
+.stat-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.stat-right {
+  text-align: right;
+}
+
+.stat-count {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.stat-warning {
+  margin-top: 4rpx;
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+}
+
+.warning-dot {
+  margin-right: 4rpx;
+  font-size: 20rpx;
+}
+
+.warning-text {
+  color: #E65100;
+}

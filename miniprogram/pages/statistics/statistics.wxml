@@ -1,0 +1,58 @@
+<!-- 数据统计 -->
+<view class="page-container">
+  
+  <!-- 加载中 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{!loading}}">
+    <!-- 总体概览 -->
+    <view class="overview-section">
+      <view class="overview-card total">
+        <text class="overview-number">{{totalCount}}</text>
+        <text class="overview-label">物品总数</text>
+      </view>
+      <view class="overview-card normal">
+        <text class="overview-number">{{normalCount}}</text>
+        <text class="overview-label">正常</text>
+      </view>
+      <view class="overview-card warning">
+        <text class="overview-number">{{warningCount}}</text>
+        <text class="overview-label">即将过期</text>
+      </view>
+      <view class="overview-card expired">
+        <text class="overview-number">{{expiredCount}}</text>
+        <text class="overview-label">已过期</text>
+      </view>
+    </view>
+
+    <!-- 分类统计标题 -->
+    <view class="section-title-row">
+      <text class="section-title-text">分类统计</text>
+    </view>
+
+    <!-- 分类统计列表 -->
+    <view class="category-stats">
+      <view wx:for="{{categoryStats}}" wx:key="_id" class="stat-card" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="onCategoryTap">
+        <view class="stat-left">
+          <text class="stat-icon">{{item.icon || '📦'}}</text>
+          <text class="stat-name">{{item.name}}</text>
+        </view>
+        <view class="stat-right">
+          <text class="stat-count">{{item.total}} 件</text>
+          <view class="stat-warning" wx:if="{{item.warning > 0}}">
+            <text class="warning-dot">⚠️</text>
+            <text class="warning-text">{{item.warning}} 件需关注</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{categoryStats.length === 0}}">
+        <text class="empty-icon">📊</text>
+        <text class="empty-text">暂无统计数据</text>
+      </view>
+    </view>
+  </view>
+</view>

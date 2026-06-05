@@ -1,0 +1,170 @@
+/* 全局样式 */
+page {
+  background-color: #f7f8fc;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #333;
+  box-sizing: border-box;
+}
+
+/* 卡片样式 */
+.card {
+  background: #ffffff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin: 16rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+
+/* 按钮基础样式 */
+.btn-primary {
+  background: linear-gradient(135deg, #4A90D9, #5BA3E6);
+  color: #fff;
+  border-radius: 40rpx;
+  padding: 20rpx 48rpx;
+  font-size: 28rpx;
+  text-align: center;
+  border: none;
+}
+
+.btn-primary:active {
+  opacity: 0.8;
+}
+
+.btn-danger {
+  background: #e74c3c;
+  color: #fff;
+  border-radius: 40rpx;
+  padding: 20rpx 48rpx;
+  font-size: 28rpx;
+  text-align: center;
+}
+
+.btn-small {
+  padding: 12rpx 32rpx;
+  font-size: 24rpx;
+  border-radius: 30rpx;
+}
+
+/* 标签 */
+.tag {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  border-radius: 6rpx;
+  font-size: 22rpx;
+  margin-right: 8rpx;
+}
+
+.tag-green {
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+
+.tag-orange {
+  background: #FFF3E0;
+  color: #E65100;
+}
+
+.tag-red {
+  background: #FFEBEE;
+  color: #C62828;
+}
+
+.tag-blue {
+  background: #E3F2FD;
+  color: #1565C0;
+}
+
+.tag-gray {
+  background: #F5F5F5;
+  color: #666;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+}
+
+.empty-state text {
+  font-size: 28rpx;
+  color: #999;
+  margin-top: 20rpx;
+}
+
+/* 表单相关 */
+.form-group {
+  margin-bottom: 30rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.form-input {
+  width: 100%;
+  padding: 20rpx 24rpx;
+  background: #F5F7FA;
+  border: 1rpx solid #E8ECF1;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  border-color: #4A90D9;
+}
+
+.form-picker {
+  width: 100%;
+  padding: 20rpx 24rpx;
+  background: #F5F7FA;
+  border: 1rpx solid #E8ECF1;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+  line-height: 1.4;
+}
+
+/* 页面标题 */
+.page-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  padding: 24rpx 32rpx 16rpx;
+  color: #1a1a1a;
+}
+
+/* 分割线 */
+.divider {
+  height: 1rpx;
+  background: #f0f0f0;
+  margin: 16rpx 0;
+}
+
+/* 浮动按钮 */
+.float-btn {
+  position: fixed;
+  bottom: 120rpx;
+  right: 40rpx;
+  width: 100rpx;
+  height: 100rpx;
+  background: linear-gradient(135deg, #4A90D9, #5BA3E6);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6rpx 20rpx rgba(74, 144, 217, 0.4);
+  z-index: 100;
+}
+
+.float-btn text {
+  font-size: 48rpx;
+  color: #fff;
+  line-height: 1;
+}

@@ -1,0 +1,172 @@
+<!-- 添加/编辑物品 -->
+<view class="page-container">
+  <scroll-view scroll-y class="form-scroll">
+    
+    <!-- 选择分类 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>选择分类</text>
+        <text class="required">*</text>
+        <view class="settings-icon" bindtap="onOpenCategoryManager">⚙️</view>
+      </view>
+      
+      <!-- 大类选择 -->
+      <view class="category-row">
+        <text class="category-label">大类</text>
+        <view class="category-items">
+          <view wx:for="{{parentCategories}}" wx:key="_id"
+            class="category-btn {{selectedParentId === item._id ? 'active' : ''}}"
+            data-id="{{item._id}}" data-name="{{item.name}}" data-children="{{item.children}}"
+            bindtap="onSelectParent">
+            {{item.icon}} {{item.name}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 小类选择 -->
+      <view class="category-row" wx:if="{{subCategories.length > 0}}">
+        <text class="category-label">小类</text>
+        <view class="category-items">
+          <view wx:for="{{subCategories}}" wx:key="_id"
+            class="category-btn sub {{selectedSubId === item._id ? 'active' : ''}}"
+            data-id="{{item._id}}" data-name="{{item.name}}"
+            bindtap="onSelectSub">
+            {{item.name}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>基本信息</text>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">物品名称 <text class="required">*</text></text>
+        <input class="form-input" placeholder="如：多芬滋润沐浴露" value="{{name}}" bindinput="onNameInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">品牌</text>
+        <input class="form-input" placeholder="如：多芬" value="{{brand}}" bindinput="onBrandInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">容量/规格</text>
+        <input class="form-input" placeholder="如：500ml、200g" value="{{capacity}}" bindinput="onCapacityInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">数量</text>
+        <view class="quantity-control">
+          <view class="qty-btn" data-type="minus" bindtap="onQuantityChange">−</view>
+          <text class="qty-value">{{quantity}}</text>
+          <view class="qty-btn" data-type="plus" bindtap="onQuantityChange">+</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 日期信息 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>日期信息</text>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">购买日期</text>
+        <picker mode="date" value="{{purchaseDate}}" bindchange="onPurchaseDateChange">
+          <view class="form-picker">{{purchaseDate || '请选择购买日期'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">过期日期</text>
+        <picker mode="date" value="{{expiryDate}}" bindchange="onExpiryDateChange">
+          <view class="form-picker {{expiryDate ? '' : 'placeholder'}}">{{expiryDate || '请选择过期日期'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>备注</text>
+      </view>
+
+      <view class="form-group">
+        <textarea class="form-textarea" placeholder="添加备注信息..." value="{{remark}}" bindinput="onRemarkInput" maxlength="200" />
+        <text class="textarea-count">{{remark.length}}/200</text>
+      </view>
+    </view>
+
+    <!-- 图片 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>物品图片</text>
+      </view>
+
+      <view class="image-upload-area">
+        <view class="image-preview" wx:if="{{imageUrl}}">
+          <image src="{{imageUrl}}" mode="aspectFill" class="preview-img" />
+          <view class="image-delete" bindtap="onDeleteImage">✕</view>
+        </view>
+        <view class="image-upload-btn" wx:if="{{!imageUrl}}" bindtap="onChooseImage">
+          <text class="upload-icon">📷</text>
+          <text class="upload-text">拍照/选择图片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="form-actions">
+      <button class="btn-primary btn-save" bindtap="onSave" disabled="{{saving}}">
+        {{saving ? '保存中...' : (isEdit ? '更新物品' : '添加物品')}}
+      </button>
+    </view>
+  </scroll-view>
+
+  <!-- 分类管理弹窗 -->
+  <view class="dialog-mask" wx:if="{{showCategoryDialog}}" bindtap="onCloseCategoryDialog"></view>
+  <view class="dialog" wx:if="{{showCategoryDialog}}">
+    <view class="dialog-header">
+      <text class="dialog-title">分类管理</text>
+      <text class="dialog-close" bindtap="onCloseCategoryDialog">✕</text>
+    </view>
+
+    <view class="dialog-body">
+      <!-- 已有分类列表 -->
+      <view class="cat-mgr-section">
+        <text class="cat-mgr-label">已有分类</text>
+        <view wx:for="{{parentCategories}}" wx:key="_id" class="cat-mgr-item">
+          <view class="cat-mgr-parent">
+            <text>{{item.icon || '📦'}} {{item.name}}</text>
+            <view class="cat-mgr-actions">
+              <text class="cat-mgr-del" data-id="{{item._id}}" data-name="{{item.name}}" data-type="parent" bindtap="onDeleteCategory">删除</text>
+            </view>
+          </view>
+          <view wx:for="{{item.children}}" wx:key="_id" class="cat-mgr-child">
+            <text>{{item.name}}</text>
+            <view class="cat-mgr-actions">
+              <text class="cat-mgr-del" data-id="{{item._id}}" data-name="{{item.name}}" data-type="sub" bindtap="onDeleteCategory">删除</text>
+            </view>
+          </view>
+        </view>
+        <text class="cat-mgr-empty" wx:if="{{parentCategories.length === 0}}">暂无分类，请添加</text>
+      </view>
+
+      <!-- 添加分类 -->
+      <view class="cat-mgr-section">
+        <text class="cat-mgr-label">添加分类</text>
+        <view class="cat-mgr-add-row">
+          <picker class="cat-mgr-picker" mode="selector" range="{{['大类', ...parentCategoryNames]}}" value="{{newCategoryParentIndex}}" bindchange="onNewCategoryParentChange">
+            <view class="cat-mgr-picker-text">{{newCategoryParentIndex === 0 ? '大类' : parentCategoryNames[newCategoryParentIndex - 1]}}</view>
+          </picker>
+          <input class="cat-mgr-input" placeholder="分类名称" value="{{newCategoryName}}" bindinput="onNewCategoryNameInput" />
+          <button class="cat-mgr-add-btn" bindtap="onAddCategory">添加</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

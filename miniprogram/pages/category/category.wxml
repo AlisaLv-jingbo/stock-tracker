@@ -1,0 +1,85 @@
+<!-- 分类管理 -->
+<view class="page-container">
+  
+  <!-- 分类列表 -->
+  <view class="category-list">
+    <view wx:for="{{categories}}" wx:key="_id" class="parent-category">
+      <view class="parent-header">
+        <view class="parent-info">
+          <text class="parent-icon">{{item.icon || '📦'}}</text>
+          <text class="parent-name">{{item.name}}</text>
+          <text class="child-count" wx:if="{{item.children}}">（{{item.children.length}}个小类）</text>
+        </view>
+        <view class="parent-actions">
+          <text class="action-btn edit" data-id="{{item._id}}" data-name="{{item.name}}" data-icon="{{item.icon}}" bindtap="onEdit">编辑</text>
+          <text class="action-btn delete" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="onDelete">删除</text>
+        </view>
+      </view>
+
+      <!-- 小类列表 -->
+      <view class="sub-list" wx:if="{{item.children && item.children.length > 0}}">
+        <view wx:for="{{item.children}}" wx:key="_id" class="sub-item">
+          <text class="sub-name">{{item.name}}</text>
+          <view class="sub-actions">
+            <text class="action-btn edit" 
+              data-id="{{item._id}}" data-name="{{item.name}}" data-parentid="{{item.parentId}}"
+              bindtap="onEdit">编辑</text>
+            <text class="action-btn delete" 
+              data-id="{{item._id}}" data-name="{{item.name}}"
+              bindtap="onDelete">删除</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 添加小类按钮 -->
+      <view class="add-sub-btn" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="onAddSub">
+        <text>+ 添加小类</text>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{categories.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">还没有分类</text>
+      <text class="empty-subtext">点击下方按钮添加第一个大类</text>
+    </view>
+  </view>
+
+  <!-- 添加大类按钮（固定在底部） -->
+  <view class="bottom-action">
+    <button class="btn-primary" bindtap="onAddParent">+ 添加大类</button>
+  </view>
+
+  <!-- 编辑/添加弹窗 -->
+  <view class="dialog-mask" wx:if="{{showDialog}}" bindtap="onCloseDialog"></view>
+  <view class="dialog" wx:if="{{showDialog}}">
+    <view class="dialog-header">
+      <text class="dialog-title">{{dialogTitle}}</text>
+      <text class="dialog-close" bindtap="onCloseDialog">✕</text>
+    </view>
+
+    <view class="dialog-body">
+      <view class="form-group">
+        <text class="form-label">分类名称</text>
+        <input class="form-input" placeholder="请输入分类名称" value="{{editName}}" bindinput="onNameInput" />
+      </view>
+
+      <!-- 图标选择（仅大类） -->
+      <view class="form-group" wx:if="{{editType === 'parent'}}">
+        <text class="form-label">选择图标</text>
+        <view class="icon-grid">
+          <view wx:for="{{icons}}" wx:key="*this"
+            class="icon-item {{editIcon === item ? 'active' : ''}}"
+            data-icon="{{item}}"
+            bindtap="onSelectIcon">
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="dialog-footer">
+      <button class="btn-primary" bindtap="onSaveCategory">保存</button>
+    </view>
+  </view>
+</view>
