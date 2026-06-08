@@ -26,13 +26,18 @@ exports.main = async (event, context) => {
 
       // 添加分类
       case 'add': {
-        const res = await db.collection('categories').add({
-          data: {
-            ...data,
-            openid,
-            createTime: db.serverDate()
+        const addData = {
+          ...data,
+          openid,
+          createTime: db.serverDate()
+        }
+        if (data.parentId) {
+          // 小类：设置默认提醒天数为30天
+          if (addData.defaultRemindDays === undefined) {
+            addData.defaultRemindDays = 30
           }
-        })
+        }
+        const res = await db.collection('categories').add({ data: addData })
         return {
           code: 0,
           data: res._id
@@ -55,7 +60,6 @@ exports.main = async (event, context) => {
 
       // 删除分类
       case 'remove': {
-        // 先检查该分类下是否有子分类或物品
         const itemCount = await db.collection('items')
           .where({ categoryId: id, openid })
           .count()

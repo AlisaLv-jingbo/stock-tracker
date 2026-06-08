@@ -1,5 +1,6 @@
 // pages/statistics/statistics.js
 const { itemApi } = require('../../utils/cloud')
+const app = getApp()
 
 Page({
   data: {
@@ -8,15 +9,20 @@ Page({
     expiredCount: 0,
     warningCount: 0,
     normalCount: 0,
-    categoryStats: []
+    categoryStats: [],
+    _dataVersion: -1
   },
 
   onLoad() {
+    this._dataVersion = app.globalData.dataVersion
     this.loadStatistics()
   },
 
   onShow() {
-    this.loadStatistics()
+    if (app.globalData.dataVersion !== this._dataVersion) {
+      this._dataVersion = app.globalData.dataVersion
+      this.loadStatistics()
+    }
   },
 
   async loadStatistics() {
@@ -37,14 +43,19 @@ Page({
     }
   },
 
-  // 点击分类查看该分类物品
+  onStatusTap(e) {
+    const { status } = e.currentTarget.dataset
+    if (!status) return
+    const statusMap = { expired: '已过期', warning: '即将过期', normal: '正常' }
+    wx.navigateTo({
+      url: `/pages/filterResult/filterResult?type=status&value=${status}&name=${statusMap[status]}`
+    })
+  },
+
   onCategoryTap(e) {
     const { id, name } = e.currentTarget.dataset
-    wx.switchTab({
-      url: `/pages/index/index`
+    wx.navigateTo({
+      url: `/pages/filterResult/filterResult?type=category&value=${id}&name=${name}`
     })
-    // 通知首页筛选该分类
-    // 通过全局变量或storage传递
-    wx.setStorageSync('filterCategory', { id, name })
   }
 })

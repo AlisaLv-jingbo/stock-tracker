@@ -27,18 +27,7 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    },
-    "compileWorklet": false,
-    "packNpmManually": false,
-    "packNpmRelationList": [],
-    "minifyWXSS": true,
-    "minifyWXML": true,
-    "localPlugins": false,
-    "disableUseStrict": false,
-    "useCompilerPlugins": false,
-    "condition": false,
-    "swc": false,
-    "disableSWC": true
+    }
   },
   "appid": "wx45b478df23d57527",
   "projectname": "囤货记录",
@@ -52,7 +41,5 @@
     "tabIndent": "insertSpaces",
     "tabSize": 2
   },
-  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
-  "compileType": "miniprogram",
-  "simulatorPluginLibVersion": {}
+  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/"
 }

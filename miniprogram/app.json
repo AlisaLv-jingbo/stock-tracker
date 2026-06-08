@@ -4,7 +4,8 @@
     "pages/addItem/addItem",
     "pages/detail/detail",
     "pages/category/category",
-    "pages/statistics/statistics"
+    "pages/statistics/statistics",
+    "pages/filterResult/filterResult"
   ],
   "window": {
     "navigationBarTitleText": "囤货记录",
@@ -32,7 +33,7 @@
       },
       {
         "pagePath": "pages/category/category",
-        "text": "分类",
+        "text": "我的",
         "iconPath": "images/category.png",
         "selectedIconPath": "images/category_selected.png"
       }

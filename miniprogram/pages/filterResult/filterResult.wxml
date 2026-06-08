@@ -1,0 +1,39 @@
+<!-- 筛选结果列表 -->
+<view class="page-container">
+  
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <block wx:else>
+    <view class="list-count" wx:if="{{items.length > 0}}">
+      <text>共 {{items.length}} 件物品</text>
+    </view>
+
+    <view wx:for="{{items}}" wx:key="_id" class="item-card" data-id="{{item._id}}" bindtap="onItemTap">
+      <view class="item-image-wrap">
+        <image class="item-image" src="{{item.imageUrl || '../../images/default_item.png'}}" mode="aspectFill" />
+      </view>
+      <view class="item-info">
+        <view class="item-name-row">
+          <text class="item-name">{{item.name}}</text>
+          <text class="tag tag-{{item.expiryStatus === 'expired' ? 'red' : (item.expiryStatus === 'warning' ? 'orange' : 'green')}}">
+            {{item.expiryStatus === 'expired' ? '已过期' : (item.expiryStatus === 'warning' ? '即将过期' : '正常')}}
+          </text>
+        </view>
+        <view class="item-detail-row">
+          <text class="item-brand">{{item.brand || '未设置品牌'}}</text>
+          <text class="item-capacity" wx:if="{{item.capacity}}">{{item.capacity}}</text>
+        </view>
+        <view class="item-expiry">
+          <text>过期: {{item.expiryDate || '未设置'}} <text wx:if="{{item.expiryDate}}">({{item.expiryText}})</text></text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{items.length === 0}}">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">没有找到相关物品</text>
+    </view>
+  </block>
+</view>

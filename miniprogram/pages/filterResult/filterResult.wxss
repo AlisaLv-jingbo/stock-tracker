@@ -1,0 +1,106 @@
+/* 筛选结果样式 */
+.page-container {
+  min-height: 100vh;
+  background: #f7f8fc;
+  padding-bottom: 40rpx;
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 80rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}
+
+.list-count {
+  padding: 20rpx 32rpx 8rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.item-card {
+  display: flex;
+  background: #fff;
+  margin: 12rpx 24rpx;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.item-image-wrap {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+}
+
+.item-image {
+  width: 100%;
+  height: 100%;
+}
+
+.item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.item-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.item-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1a1a1a;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 12rpx;
+}
+
+.item-detail-row {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: #666;
+  margin: 4rpx 0;
+}
+
+.item-brand {
+  margin-right: 16rpx;
+}
+
+.item-capacity {
+  color: #999;
+}
+
+.item-expiry {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 160rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  font-size: 30rpx;
+  color: #666;
+}

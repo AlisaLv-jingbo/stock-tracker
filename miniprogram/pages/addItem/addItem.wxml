@@ -1,8 +1,7 @@
 <!-- 添加/编辑物品 -->
 <view class="page-container">
-  <scroll-view scroll-y class="form-scroll">
-    
-    <!-- 选择分类 -->
+  
+  <!-- 选择分类 -->
     <view class="form-section">
       <view class="section-title">
         <text>选择分类</text>
@@ -35,6 +34,7 @@
           </view>
         </view>
       </view>
+      <text class="category-hint" wx:if="{{selectedParentId && !selectedSubId}}">请选择小类后再添加物品</text>
     </view>
 
     <!-- 基本信息 -->
@@ -45,17 +45,32 @@
 
       <view class="form-group">
         <text class="form-label">物品名称 <text class="required">*</text></text>
-        <input class="form-input" placeholder="如：多芬滋润沐浴露" value="{{name}}" bindinput="onNameInput" />
+        <view class="input-with-suggest">
+          <input class="form-input" placeholder="如：多芬滋润沐浴露" value="{{name}}" bindinput="onNameInput" bindfocus="onNameFocus" bindblur="onNameBlur" />
+          <view class="suggest-list" wx:if="{{showNameSuggest && nameSuggestions.length > 0}}">
+            <view wx:for="{{nameSuggestions}}" wx:key="*this" class="suggest-item" bindtap="onSelectName" data-value="{{item}}">{{item}}</view>
+          </view>
+        </view>
       </view>
 
       <view class="form-group">
         <text class="form-label">品牌</text>
-        <input class="form-input" placeholder="如：多芬" value="{{brand}}" bindinput="onBrandInput" />
+        <view class="input-with-suggest">
+          <input class="form-input" placeholder="如：多芬" value="{{brand}}" bindinput="onBrandInput" bindfocus="onBrandFocus" bindblur="onBrandBlur" />
+          <view class="suggest-list" wx:if="{{showBrandSuggest && brandSuggestions.length > 0}}">
+            <view wx:for="{{brandSuggestions}}" wx:key="*this" class="suggest-item" bindtap="onSelectBrand" data-value="{{item}}">{{item}}</view>
+          </view>
+        </view>
       </view>
 
       <view class="form-group">
         <text class="form-label">容量/规格</text>
-        <input class="form-input" placeholder="如：500ml、200g" value="{{capacity}}" bindinput="onCapacityInput" />
+        <view class="input-with-suggest">
+          <input class="form-input" placeholder="如：500ml、200g" value="{{capacity}}" bindinput="onCapacityInput" bindfocus="onCapacityFocus" bindblur="onCapacityBlur" />
+          <view class="suggest-list" wx:if="{{showCapacitySuggest && capacitySuggestions.length > 0}}">
+            <view wx:for="{{capacitySuggestions}}" wx:key="*this" class="suggest-item" bindtap="onSelectCapacity" data-value="{{item}}">{{item}}</view>
+          </view>
+        </view>
       </view>
 
       <view class="form-group">
@@ -84,7 +99,14 @@
       <view class="form-group">
         <text class="form-label">过期日期</text>
         <picker mode="date" value="{{expiryDate}}" bindchange="onExpiryDateChange">
-          <view class="form-picker {{expiryDate ? '' : 'placeholder'}}">{{expiryDate || '请选择过期日期'}}</view>
+          <view class="form-picker {{expiryDate ? '' : 'placeholder'}}">{{expiryDate || '请选择过期日期（选填）'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">过期提醒</text>
+        <picker mode="selector" range="{{remindDaysOptions}}" value="{{remindDaysIndex}}" bindchange="onRemindDaysChange">
+          <view class="form-picker">{{remindDaysOptions[remindDaysIndex]}}</view>
         </picker>
       </view>
     </view>
@@ -125,7 +147,6 @@
         {{saving ? '保存中...' : (isEdit ? '更新物品' : '添加物品')}}
       </button>
     </view>
-  </scroll-view>
 
   <!-- 分类管理弹窗 -->
   <view class="dialog-mask" wx:if="{{showCategoryDialog}}" bindtap="onCloseCategoryDialog"></view>
@@ -134,9 +155,7 @@
       <text class="dialog-title">分类管理</text>
       <text class="dialog-close" bindtap="onCloseCategoryDialog">✕</text>
     </view>
-
     <view class="dialog-body">
-      <!-- 已有分类列表 -->
       <view class="cat-mgr-section">
         <text class="cat-mgr-label">已有分类</text>
         <view wx:for="{{parentCategories}}" wx:key="_id" class="cat-mgr-item">
@@ -155,12 +174,10 @@
         </view>
         <text class="cat-mgr-empty" wx:if="{{parentCategories.length === 0}}">暂无分类，请添加</text>
       </view>
-
-      <!-- 添加分类 -->
       <view class="cat-mgr-section">
         <text class="cat-mgr-label">添加分类</text>
         <view class="cat-mgr-add-row">
-          <picker class="cat-mgr-picker" mode="selector" range="{{['大类', ...parentCategoryNames]}}" value="{{newCategoryParentIndex}}" bindchange="onNewCategoryParentChange">
+          <picker class="cat-mgr-picker" mode="selector" range="{{categoryPickerRange}}" value="{{newCategoryParentIndex}}" bindchange="onNewCategoryParentChange">
             <view class="cat-mgr-picker-text">{{newCategoryParentIndex === 0 ? '大类' : parentCategoryNames[newCategoryParentIndex - 1]}}</view>
           </picker>
           <input class="cat-mgr-input" placeholder="分类名称" value="{{newCategoryName}}" bindinput="onNewCategoryNameInput" />

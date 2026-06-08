@@ -13,15 +13,15 @@
         <text class="overview-number">{{totalCount}}</text>
         <text class="overview-label">物品总数</text>
       </view>
-      <view class="overview-card normal">
+      <view class="overview-card normal" data-status="normal" bindtap="onStatusTap">
         <text class="overview-number">{{normalCount}}</text>
         <text class="overview-label">正常</text>
       </view>
-      <view class="overview-card warning">
+      <view class="overview-card warning" data-status="warning" bindtap="onStatusTap">
         <text class="overview-number">{{warningCount}}</text>
         <text class="overview-label">即将过期</text>
       </view>
-      <view class="overview-card expired">
+      <view class="overview-card expired" data-status="expired" bindtap="onStatusTap">
         <text class="overview-number">{{expiredCount}}</text>
         <text class="overview-label">已过期</text>
       </view>

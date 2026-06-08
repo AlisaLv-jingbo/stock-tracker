@@ -1,54 +1,131 @@
-<!-- 分类管理 -->
+<!-- 我的 - 个人中心 -->
 <view class="page-container">
-  
-  <!-- 分类列表 -->
-  <view class="category-list">
-    <view wx:for="{{categories}}" wx:key="_id" class="parent-category">
-      <view class="parent-header">
-        <view class="parent-info">
-          <text class="parent-icon">{{item.icon || '📦'}}</text>
-          <text class="parent-name">{{item.name}}</text>
-          <text class="child-count" wx:if="{{item.children}}">（{{item.children.length}}个小类）</text>
+
+  <!-- ====== 个人主页 ====== -->
+  <block wx:if="{{pageState === 'profile'}}">
+    
+    <!-- 用户信息卡片 -->
+    <view class="user-card">
+      <!-- 未登录 -->
+      <view class="user-info" wx:if="{{!isLoggedIn}}">
+        <view class="user-avatar">
+          <text class="avatar-icon">👤</text>
         </view>
-        <view class="parent-actions">
-          <text class="action-btn edit" data-id="{{item._id}}" data-name="{{item.name}}" data-icon="{{item.icon}}" bindtap="onEdit">编辑</text>
-          <text class="action-btn delete" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="onDelete">删除</text>
+        <view class="user-detail">
+          <text class="user-name">未登录</text>
+          <text class="user-desc">登录后可使用完整功能</text>
+        </view>
+        <button class="login-btn" open-type="getUserInfo" bindgetuserinfo="onGetUserInfo">微信登录</button>
+      </view>
+      <!-- 已登录 -->
+      <view class="user-info" wx:else>
+        <image class="user-avatar-img" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
+        <view class="user-detail">
+          <text class="user-name">{{userInfo.nickName}}</text>
+          <text class="user-desc">微信用户</text>
+        </view>
+        <button class="logout-btn" bindtap="onLogout">退出</button>
+      </view>
+    </view>
+
+    <!-- 概览统计 -->
+    <view class="stats-row">
+      <view class="stat-item">
+        <text class="stat-number">{{totalCount}}</text>
+        <text class="stat-label">囤货总数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{categories.length}}</text>
+        <text class="stat-label">分类数量</text>
+      </view>
+    </view>
+
+    <!-- 功能菜单 -->
+    <view class="menu-section">
+      <text class="menu-title">功能设置</text>
+
+      <view class="menu-item" data-page="category" bindtap="navigateTo">
+        <view class="menu-left">
+          <text class="menu-icon">📋</text>
+          <text class="menu-name">分类管理</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-arrow">›</text>
         </view>
       </view>
 
-      <!-- 小类列表 -->
-      <view class="sub-list" wx:if="{{item.children && item.children.length > 0}}">
-        <view wx:for="{{item.children}}" wx:key="_id" class="sub-item">
-          <text class="sub-name">{{item.name}}</text>
-          <view class="sub-actions">
-            <text class="action-btn edit" 
-              data-id="{{item._id}}" data-name="{{item.name}}" data-parentid="{{item.parentId}}"
-              bindtap="onEdit">编辑</text>
-            <text class="action-btn delete" 
-              data-id="{{item._id}}" data-name="{{item.name}}"
-              bindtap="onDelete">删除</text>
+      <!-- 后续功能可在此处继续添加 -->
+      <!--
+      <view class="menu-item" data-page="export" bindtap="navigateTo">
+        <view class="menu-left">
+          <text class="menu-icon">📤</text>
+          <text class="menu-name">数据导出</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+      -->
+
+    </view>
+
+    <!-- 应用信息 -->
+    <view class="app-info">
+      <text>📦 囤货记录 v1.0</text>
+      <text>数据存储在微信云</text>
+    </view>
+  </block>
+
+  <!-- ====== 分类管理子页面 ====== -->
+  <block wx:elif="{{pageState === 'category'}}">
+    <!-- 顶部导航 -->
+    <view class="subpage-header">
+      <text class="back-btn" bindtap="goBack">‹ 返回</text>
+      <text class="subpage-title">分类管理</text>
+      <text class="placeholder"></text>
+    </view>
+
+    <!-- 分类列表 -->
+    <view class="category-list">
+      <view wx:for="{{categories}}" wx:key="_id" class="parent-category">
+        <view class="parent-header">
+          <view class="parent-info">
+            <text class="parent-icon">{{item.icon || '📦'}}</text>
+            <text class="parent-name">{{item.name}}</text>
+            <text class="child-count" wx:if="{{item.children}}">（{{item.children.length}}个小类）</text>
+          </view>
+          <view class="parent-actions">
+            <text class="action-btn edit" data-id="{{item._id}}" data-name="{{item.name}}" data-icon="{{item.icon}}" bindtap="onEdit">编辑</text>
+            <text class="action-btn delete" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="onDelete">删除</text>
           </view>
         </view>
+        <view class="sub-list" wx:if="{{item.children && item.children.length > 0}}">
+          <view wx:for="{{item.children}}" wx:key="_id" class="sub-item">
+            <text class="sub-name">{{item.name}}</text>
+            <text wx:if="{{item.defaultRemindDays && item.defaultRemindDays > 0}}" class="sub-remind">({{item.defaultRemindDays}}天)</text>
+            <text wx:elif="{{item.defaultRemindDays === -1}}" class="sub-remind">(不提醒)</text>
+            <view class="sub-actions">
+              <text class="action-btn edit" data-id="{{item._id}}" data-name="{{item.name}}" data-parentid="{{item.parentId}}" data-defaultreminddays="{{item.defaultRemindDays || 30}}" bindtap="onEdit">编辑</text>
+              <text class="action-btn delete" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="onDelete">删除</text>
+            </view>
+          </view>
+        </view>
+        <view class="add-sub-btn" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="onAddSub">
+          <text>+ 添加小类</text>
+        </view>
       </view>
 
-      <!-- 添加小类按钮 -->
-      <view class="add-sub-btn" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="onAddSub">
-        <text>+ 添加小类</text>
+      <view class="empty-state" wx:if="{{categories.length === 0}}">
+        <text class="empty-icon">📋</text>
+        <text class="empty-text">还没有分类</text>
+        <text class="empty-subtext">点击下方按钮添加第一个大类</text>
       </view>
     </view>
 
-    <!-- 空状态 -->
-    <view class="empty-state" wx:if="{{categories.length === 0}}">
-      <text class="empty-icon">📋</text>
-      <text class="empty-text">还没有分类</text>
-      <text class="empty-subtext">点击下方按钮添加第一个大类</text>
+    <view class="bottom-action">
+      <button class="btn-primary" bindtap="onAddParent">+ 添加大类</button>
     </view>
-  </view>
-
-  <!-- 添加大类按钮（固定在底部） -->
-  <view class="bottom-action">
-    <button class="btn-primary" bindtap="onAddParent">+ 添加大类</button>
-  </view>
+  </block>
 
   <!-- 编辑/添加弹窗 -->
   <view class="dialog-mask" wx:if="{{showDialog}}" bindtap="onCloseDialog"></view>
@@ -57,27 +134,28 @@
       <text class="dialog-title">{{dialogTitle}}</text>
       <text class="dialog-close" bindtap="onCloseDialog">✕</text>
     </view>
-
     <view class="dialog-body">
       <view class="form-group">
         <text class="form-label">分类名称</text>
         <input class="form-input" placeholder="请输入分类名称" value="{{editName}}" bindinput="onNameInput" />
       </view>
-
-      <!-- 图标选择（仅大类） -->
       <view class="form-group" wx:if="{{editType === 'parent'}}">
         <text class="form-label">选择图标</text>
         <view class="icon-grid">
           <view wx:for="{{icons}}" wx:key="*this"
             class="icon-item {{editIcon === item ? 'active' : ''}}"
-            data-icon="{{item}}"
-            bindtap="onSelectIcon">
+            data-icon="{{item}}" bindtap="onSelectIcon">
             <text>{{item}}</text>
           </view>
         </view>
       </view>
+      <view class="form-group" wx:if="{{editType === 'sub'}}">
+        <text class="form-label">默认提醒天数</text>
+        <picker mode="selector" range="{{remindDaysOptions}}" value="{{editDefaultRemindDaysIndex}}" bindchange="onRemindDaysChange">
+          <view class="form-input">{{remindDaysOptions[editDefaultRemindDaysIndex]}}</view>
+        </picker>
+      </view>
     </view>
-
     <view class="dialog-footer">
       <button class="btn-primary" bindtap="onSaveCategory">保存</button>
     </view>

@@ -61,6 +61,13 @@
           <text wx:if="{{item.expiryDate}}">（{{expiryText}}）</text>
         </text>
       </view>
+      <view class="info-row" wx:if="{{item.remindDays !== undefined}}">
+        <text class="info-label">过期提醒</text>
+        <text class="info-value">
+          <text wx:if="{{item.remindDays === -1}}">不提醒</text>
+          <text wx:else>{{item.remindDays}}天前提醒</text>
+        </text>
+      </view>
     </view>
 
     <!-- 备注卡片 -->

@@ -1,18 +1,27 @@
 // pages/detail/detail.js
 const { itemApi } = require('../../utils/cloud')
 const { getExpiryText, getExpiryStatus, showConfirm, showSuccess } = require('../../utils/util')
+const app = getApp()
 
 Page({
   data: {
     item: null,
     expiryStatus: 'normal',
     expiryText: '',
-    loading: true
+    loading: true,
+    _dataVersion: -1
   },
 
   onLoad(options) {
-    if (options.id) {
-      this.loadItem(options.id)
+    this.itemId = options.id
+    this._dataVersion = app.globalData.dataVersion
+    if (options.id) this.loadItem(options.id)
+  },
+
+  onShow() {
+    if (app.globalData.dataVersion !== this._dataVersion && this.itemId) {
+      this._dataVersion = app.globalData.dataVersion
+      this.loadItem(this.itemId)
     }
   },
 
@@ -25,12 +34,12 @@ Page({
         wx.navigateBack()
         return
       }
-      
-      const { status } = getExpiryStatus(item.expiryDate)
+      const remindDays = item.remindDays !== undefined ? item.remindDays : 30
+      const { status } = getExpiryStatus(item.expiryDate, remindDays)
       this.setData({
         item,
         expiryStatus: status,
-        expiryText: getExpiryText(item.expiryDate),
+        expiryText: getExpiryText(item.expiryDate, remindDays),
         loading: false
       })
     } catch (err) {
@@ -40,31 +49,20 @@ Page({
     }
   },
 
-  // 编辑物品
   onEdit() {
     const { item } = this.data
-    wx.navigateTo({
-      url: `/pages/addItem/addItem?id=${item._id}`
-    })
+    wx.navigateTo({ url: `/pages/addItem/addItem?id=${item._id}` })
   },
 
-  // 删除物品
   async onDelete() {
     const { item } = this.data
     const confirmed = await showConfirm('确认删除', `确定要删除「${item.name}」吗？`)
     if (!confirmed) return
-
     try {
       await itemApi.remove(item._id)
       showSuccess('删除成功')
-      setTimeout(() => {
-        const pages = getCurrentPages()
-        const prevPage = pages[pages.length - 2]
-        if (prevPage) {
-          prevPage._needRefresh = true
-        }
-        wx.navigateBack()
-      }, 1500)
+      app.notifyDataChanged()
+      setTimeout(() => wx.navigateBack(), 1500)
     } catch (err) {
       console.error('删除失败', err)
       wx.showToast({ title: '删除失败', icon: 'none' })
