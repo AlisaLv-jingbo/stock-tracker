@@ -46,9 +46,19 @@
       <text class="filter-label">按分类筛选</text>
       <view class="filter-tags">
         <view wx:for="{{parentCategories}}" wx:key="_id" 
-          class="filter-tag category-tag {{filterCategoryId === item._id ? 'tag-primary' : ''}}"
-          data-id="{{item._id}}" bindtap="onFilterCategory">
+          class="filter-tag category-tag {{expandedParentId === item._id ? 'tag-primary' : ''}}"
+          data-id="{{item._id}}" bindtap="onFilterParent">
           {{item.icon}} {{item.name}}
+        </view>
+      </view>
+      <!-- 小类筛选 -->
+      <view wx:for="{{parentCategories}}" wx:key="_id">
+        <view class="sub-filter-tags" wx:if="{{expandedParentId === item._id && item.children && item.children.length > 0}}">
+          <view wx:for="{{item.children}}" wx:key="_id" 
+            class="filter-tag sub-filter-tag {{filterCategoryId === item._id ? 'tag-primary' : ''}}"
+            data-id="{{item._id}}" bindtap="onFilterSubCategory">
+            {{item.name}}
+          </view>
         </view>
       </view>
     </view>
@@ -87,12 +97,9 @@
       </view>
     </view>
 
-    <!-- 加载更多 -->
-    <view class="load-more" wx:if="{{loading}}">
+    <!-- 加载中 -->
+    <view class="load-more" wx:if="{{loading && items.length === 0}}">
       <text>加载中...</text>
-    </view>
-    <view class="load-more" wx:elif="{{!hasMore && items.length > 0}}">
-      <text>— 已加载全部 —</text>
     </view>
 
     <!-- 空状态 -->

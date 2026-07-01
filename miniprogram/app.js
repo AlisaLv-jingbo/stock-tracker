@@ -17,7 +17,7 @@ App({
     wx.cloud.callFunction({
       name: 'login'
     }).then(res => {
-      this.globalData.openid = res.result.openid
+      this.globalData.openid = res.result.data.openid
     }).catch(err => {
       console.error('获取openid失败', err)
     })

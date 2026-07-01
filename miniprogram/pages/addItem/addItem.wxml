@@ -45,32 +45,17 @@
 
       <view class="form-group">
         <text class="form-label">物品名称 <text class="required">*</text></text>
-        <view class="input-with-suggest">
-          <input class="form-input" placeholder="如：多芬滋润沐浴露" value="{{name}}" bindinput="onNameInput" bindfocus="onNameFocus" bindblur="onNameBlur" />
-          <view class="suggest-list" wx:if="{{showNameSuggest && nameSuggestions.length > 0}}">
-            <view wx:for="{{nameSuggestions}}" wx:key="*this" class="suggest-item" bindtap="onSelectName" data-value="{{item}}">{{item}}</view>
-          </view>
-        </view>
+        <input class="form-input" placeholder="如：多芬滋润沐浴露" value="{{name}}" bindinput="onNameInput" />
       </view>
 
       <view class="form-group">
         <text class="form-label">品牌</text>
-        <view class="input-with-suggest">
-          <input class="form-input" placeholder="如：多芬" value="{{brand}}" bindinput="onBrandInput" bindfocus="onBrandFocus" bindblur="onBrandBlur" />
-          <view class="suggest-list" wx:if="{{showBrandSuggest && brandSuggestions.length > 0}}">
-            <view wx:for="{{brandSuggestions}}" wx:key="*this" class="suggest-item" bindtap="onSelectBrand" data-value="{{item}}">{{item}}</view>
-          </view>
-        </view>
+        <input class="form-input" placeholder="如：多芬" value="{{brand}}" bindinput="onBrandInput" />
       </view>
 
       <view class="form-group">
         <text class="form-label">容量/规格</text>
-        <view class="input-with-suggest">
-          <input class="form-input" placeholder="如：500ml、200g" value="{{capacity}}" bindinput="onCapacityInput" bindfocus="onCapacityFocus" bindblur="onCapacityBlur" />
-          <view class="suggest-list" wx:if="{{showCapacitySuggest && capacitySuggestions.length > 0}}">
-            <view wx:for="{{capacitySuggestions}}" wx:key="*this" class="suggest-item" bindtap="onSelectCapacity" data-value="{{item}}">{{item}}</view>
-          </view>
-        </view>
+        <input class="form-input" placeholder="如：500ml、200g" value="{{capacity}}" bindinput="onCapacityInput" />
       </view>
 
       <view class="form-group">

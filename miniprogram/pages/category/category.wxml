@@ -6,25 +6,17 @@
     
     <!-- 用户信息卡片 -->
     <view class="user-card">
-      <!-- 未登录 -->
-      <view class="user-info" wx:if="{{!isLoggedIn}}">
-        <view class="user-avatar">
+      <view class="user-info">
+        <image class="user-avatar-img" src="{{userInfo ? userInfo.avatarUrl : ''}}" mode="aspectFill" wx:if="{{userInfo && userInfo.avatarUrl}}" />
+        <view class="user-avatar" wx:else>
           <text class="avatar-icon">👤</text>
         </view>
         <view class="user-detail">
-          <text class="user-name">未登录</text>
-          <text class="user-desc">登录后可使用完整功能</text>
+          <text class="user-name">{{userInfo ? userInfo.nickName : '未登录'}}</text>
+          <text class="user-desc">{{userInfo ? '已登录' : '点击下方按钮登录'}}</text>
         </view>
-        <button class="login-btn" open-type="getUserInfo" bindgetuserinfo="onGetUserInfo">微信登录</button>
-      </view>
-      <!-- 已登录 -->
-      <view class="user-info" wx:else>
-        <image class="user-avatar-img" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
-        <view class="user-detail">
-          <text class="user-name">{{userInfo.nickName}}</text>
-          <text class="user-desc">微信用户</text>
-        </view>
-        <button class="logout-btn" bindtap="onLogout">退出</button>
+        <button class="login-btn" wx:if="{{!userInfo}}" bindtap="onLogin">微信登录</button>
+        <button class="logout-btn" wx:else bindtap="onLogout">退出</button>
       </view>
     </view>
 
@@ -90,7 +82,8 @@
       <view wx:for="{{categories}}" wx:key="_id" class="parent-category">
         <view class="parent-header">
           <view class="parent-info">
-            <text class="parent-icon">{{item.icon || '📦'}}</text>
+            <image wx:if="{{item.icon && item.icon.indexOf('cloud://') === 0}}" src="{{item.icon}}" mode="aspectFill" class="parent-icon-img" />
+            <text wx:else class="parent-icon">{{item.icon || '📦'}}</text>
             <text class="parent-name">{{item.name}}</text>
             <text class="child-count" wx:if="{{item.children}}">（{{item.children.length}}个小类）</text>
           </view>
@@ -140,13 +133,20 @@
         <input class="form-input" placeholder="请输入分类名称" value="{{editName}}" bindinput="onNameInput" />
       </view>
       <view class="form-group" wx:if="{{editType === 'parent'}}">
-        <text class="form-label">选择图标</text>
+        <text class="form-label">选择图标或上传自定义图片</text>
         <view class="icon-grid">
           <view wx:for="{{icons}}" wx:key="*this"
             class="icon-item {{editIcon === item ? 'active' : ''}}"
             data-icon="{{item}}" bindtap="onSelectIcon">
             <text>{{item}}</text>
           </view>
+          <view class="icon-item icon-upload-btn" bindtap="onUploadIcon">
+            <text>📷</text>
+          </view>
+        </view>
+        <view class="uploaded-icon-preview" wx:if="{{editIcon && editIcon.indexOf('cloud://') === 0}}">
+          <image src="{{editIcon}}" mode="aspectFill" class="uploaded-icon-img" />
+          <text class="uploaded-icon-label">已上传</text>
         </view>
       </view>
       <view class="form-group" wx:if="{{editType === 'sub'}}">

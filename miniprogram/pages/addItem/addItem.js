@@ -26,12 +26,6 @@ Page({
     remindDaysValues: [-1, 7, 15, 30, 60],
     remindDaysIndex: 3,
     remindDays: 30,
-    showNameSuggest: false,
-    nameSuggestions: [],
-    showBrandSuggest: false,
-    brandSuggestions: [],
-    showCapacitySuggest: false,
-    capacitySuggestions: [],
     showCategoryDialog: false,
     newCategoryName: '',
     newCategoryParentIndex: 0,
@@ -108,96 +102,10 @@ Page({
     this.setData({ selectedSubId: id, selectedSubName: name, remindDays: defaultRemindDays, remindDaysIndex: remindDaysIndex >= 0 ? remindDaysIndex : 3 })
   },
 
-  // ========== 输入建议（按小类ID分组） ==========
-
-  getHistory(key) {
-    const subId = this.data.selectedSubId
-    if (!subId) return []
-    const history = wx.getStorageSync('inputHistory') || {}
-    return (history[key] && history[key][subId]) || []
-  },
-
-  saveToHistory(key, value) {
-    if (!value || !value.trim()) return
-    const subId = this.data.selectedSubId
-    if (!subId) return
-    const history = wx.getStorageSync('inputHistory') || {}
-    if (!history[key]) history[key] = {}
-    if (!history[key][subId]) history[key][subId] = []
-    const items = history[key][subId]
-    const filtered = items.filter(item => item !== value.trim())
-    filtered.unshift(value.trim())
-    history[key][subId] = filtered.slice(0, 20)
-    wx.setStorageSync('inputHistory', history)
-  },
-
-  filterSuggestions(history, input) {
-    if (!input || !input.trim()) return history.slice(0, 10)
-    return history.filter(item => item.indexOf(input.trim()) > -1).slice(0, 10)
-  },
-
-  hideAllSuggestions() {
-    this.setData({ showNameSuggest: false, showBrandSuggest: false, showCapacitySuggest: false })
-  },
-
-  // === 品牌 ===
-  onBrandInput(e) {
-    const value = e.detail.value
-    this.setData({ brand: value })
-    if (!value || !value.trim()) { this.setData({ showBrandSuggest: false }); return }
-    this.setData({ brandSuggestions: this.filterSuggestions(this.getHistory('brands'), value) })
-  },
-  onBrandFocus() {
-    // 测试：强制显示一条建议，验证 UI 是否正常工作
-    this.setData({ 
-      showBrandSuggest: true, 
-      brandSuggestions: ['测试品牌1', '测试品牌2', '测试品牌3']
-    })
-  },
-  onBrandBlur() {
-    this._suggestTimer = setTimeout(() => this.setData({ showBrandSuggest: false }), 200)
-  },
-  onSelectBrand(e) {
-    clearTimeout(this._suggestTimer)
-    this.setData({ brand: e.currentTarget.dataset.value, showBrandSuggest: false })
-  },
-
-  // === 物品名称 ===
-  onNameInput(e) {
-    const value = e.detail.value
-    this.setData({ name: value })
-    if (!value || !value.trim()) { this.setData({ showNameSuggest: false }); return }
-    this.setData({ nameSuggestions: this.filterSuggestions(this.getHistory('names'), value) })
-  },
-  onNameFocus() {
-    this.setData({ showNameSuggest: true, nameSuggestions: this.getHistory('names').slice(0, 10) })
-  },
-  onNameBlur() {
-    this._suggestTimer = setTimeout(() => this.setData({ showNameSuggest: false }), 200)
-  },
-  onSelectName(e) {
-    clearTimeout(this._suggestTimer)
-    this.setData({ name: e.currentTarget.dataset.value, showNameSuggest: false })
-  },
-
-  // === 容量/规格 ===
-  onCapacityInput(e) {
-    const value = e.detail.value
-    this.setData({ capacity: value })
-    if (!value || !value.trim()) { this.setData({ showCapacitySuggest: false }); return }
-    this.setData({ capacitySuggestions: this.filterSuggestions(this.getHistory('capacities'), value) })
-  },
-  onCapacityFocus() {
-    this.setData({ showCapacitySuggest: true, capacitySuggestions: this.getHistory('capacities').slice(0, 10) })
-  },
-  onCapacityBlur() {
-    this._suggestTimer = setTimeout(() => this.setData({ showCapacitySuggest: false }), 200)
-  },
-  onSelectCapacity(e) {
-    clearTimeout(this._suggestTimer)
-    this.setData({ capacity: e.currentTarget.dataset.value, showCapacitySuggest: false })
-  },
-
+  // === 输入处理 ===
+  onBrandInput(e) { this.setData({ brand: e.detail.value }) },
+  onNameInput(e) { this.setData({ name: e.detail.value }) },
+  onCapacityInput(e) { this.setData({ capacity: e.detail.value }) },
   onPurchaseDateChange(e) { this.setData({ purchaseDate: e.detail.value }) },
   onExpiryDateChange(e) { this.setData({ expiryDate: e.detail.value }) },
 
@@ -238,9 +146,6 @@ Page({
       }
       if (isEdit && editId) { await itemApi.update(editId, data); showSuccess('更新成功') }
       else { await itemApi.add(data); showSuccess('添加成功') }
-      this.saveToHistory('brands', this.data.brand)
-      this.saveToHistory('names', this.data.name)
-      this.saveToHistory('capacities', this.data.capacity)
       getApp().notifyDataChanged()
       setTimeout(() => wx.navigateBack(), 800)
     } catch (err) {

@@ -221,41 +221,6 @@
   color: #999;
 }
 
-/* 输入框建议列表 */
-.input-with-suggest {
-  position: relative;
-}
-
-.suggest-list {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: #fff;
-  border: 1rpx solid #E8ECF1;
-  border-top: none;
-  border-radius: 0 0 14rpx 14rpx;
-  max-height: 300rpx;
-  overflow-y: auto;
-  z-index: 50;
-  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.08);
-}
-
-.suggest-item {
-  padding: 18rpx 28rpx;
-  font-size: 26rpx;
-  color: #333;
-  border-bottom: 1rpx solid #f5f5f5;
-}
-
-.suggest-item:last-child {
-  border-bottom: none;
-}
-
-.suggest-item:active {
-  background: #F5F7FA;
-}
-
 /* 设置图标 */
 .settings-icon {
   margin-left: auto;

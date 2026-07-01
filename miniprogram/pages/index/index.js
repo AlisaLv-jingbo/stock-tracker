@@ -7,16 +7,18 @@ Page({
   data: {
     items: [],
     total: 0,
-    page: 1,
-    pageSize: 20,
+    pageSize: 999,
     hasMore: true,
+    lastTime: null,
     loading: false,
     keyword: '',
     filterCategoryId: '',
+    filterParentId: '',
     filterStatus: '',
     categories: [],
     parentCategories: [],
     showFilter: false,
+    expandedParentId: '',
     expireSummary: { expired: 0, warning: 0 },
     _dataVersion: -1
   },
@@ -28,12 +30,9 @@ Page({
   },
 
   onShow() {
-    // 检查数据版本变化，自动刷新
     if (app.globalData.dataVersion !== this._dataVersion) {
       this._dataVersion = app.globalData.dataVersion
-      this.setData({ page: 1, items: [], total: 0, hasMore: true })
-      this.loadItems()
-      this.loadCategories()
+      this.doLoad()
     }
   },
 
@@ -53,19 +52,23 @@ Page({
     }
   },
 
+  // 完全重置并重新加载第一页
+  doLoad() {
+    this.setData({ page: 1, items: [], hasMore: true, lastTime: null })
+    this.loadItems()
+  },
+
   async loadItems(isLoadMore = false) {
-    if (this.data.loading) return
+    if (this.data.loading || (!isLoadMore && !this.data.hasMore)) return
     this.setData({ loading: true })
 
     try {
-      const { page, pageSize, keyword, filterCategoryId, filterStatus } = this.data
-      const params = {
-        page: isLoadMore ? page + 1 : 1,
-        pageSize
-      }
+      const { pageSize, keyword, filterCategoryId, filterStatus, lastTime } = this.data
+      const params = { pageSize }
       if (keyword) params.keyword = keyword
       if (filterCategoryId) params.categoryId = filterCategoryId
       if (filterStatus) params.status = filterStatus
+      if (isLoadMore && lastTime) params.lastTime = lastTime
 
       const res = await itemApi.list(params)
       const list = res.list || []
@@ -80,14 +83,18 @@ Page({
         }
       })
 
+      // 取最后一条的 createTime 作为下次分页起点
+      const newLastTime = list.length > 0 ? list[list.length - 1].createTime : null
+      const hasMore = list.length >= pageSize
+
       const expired = itemsWithStatus.filter(i => i.expiryStatus === 'expired').length
       const warning = itemsWithStatus.filter(i => i.expiryStatus === 'warning').length
 
       this.setData({
         items: isLoadMore ? [...this.data.items, ...itemsWithStatus] : itemsWithStatus,
         total: res.total || 0,
-        page: isLoadMore ? page + 1 : 1,
-        hasMore: (res.page || 1) * pageSize < (res.total || 0),
+        lastTime: newLastTime,
+        hasMore,
         loading: false,
         expireSummary: { expired, warning }
       })
@@ -99,45 +106,58 @@ Page({
 
   onPullDownRefresh() {
     this._dataVersion = app.globalData.dataVersion
-    this.setData({ page: 1, items: [], hasMore: true })
-    this.loadItems().then(() => wx.stopPullDownRefresh())
+    this.doLoad()
+    setTimeout(() => wx.stopPullDownRefresh(), 300)
   },
 
+  // 上拉加载更多
   onReachBottom() {
-    if (this.data.hasMore) this.loadItems(true)
+    if (this.data.hasMore && !this.data.loading) {
+      this.loadItems(true)
+    }
   },
 
   onSearchInput(e) { this.setData({ keyword: e.detail.value }) },
 
   onSearch() {
     this._dataVersion = app.globalData.dataVersion
-    this.setData({ page: 1, items: [] })
-    this.loadItems()
+    this.doLoad()
   },
 
   onClearSearch() {
-    this.setData({ keyword: '', page: 1, items: [] })
+    this.setData({ keyword: '' })
     this._dataVersion = app.globalData.dataVersion
-    this.loadItems()
+    this.doLoad()
   },
 
   onFilterStatus(e) {
     const status = e.currentTarget.dataset.status
-    this.setData({ filterStatus: this.data.filterStatus === status ? '' : status, page: 1, items: [] })
+    this.setData({ filterStatus: this.data.filterStatus === status ? '' : status })
     this._dataVersion = app.globalData.dataVersion
-    this.loadItems()
+    this.doLoad()
   },
 
-  onFilterCategory(e) {
-    const categoryId = e.currentTarget.dataset.id
-    this.setData({ filterCategoryId: this.data.filterCategoryId === categoryId ? '' : categoryId, page: 1, items: [] })
+  onFilterParent(e) {
+    const id = e.currentTarget.dataset.id
+    if (this.data.expandedParentId === id) {
+      this.setData({ expandedParentId: '', filterCategoryId: '', filterParentId: '' })
+      this._dataVersion = app.globalData.dataVersion
+      this.doLoad()
+      return
+    }
+    this.setData({ expandedParentId: id, filterParentId: id, filterCategoryId: '' })
     this._dataVersion = app.globalData.dataVersion
-    this.loadItems()
+    this.doLoad()
+  },
+
+  onFilterSubCategory(e) {
+    const id = e.currentTarget.dataset.id
+    this.setData({ filterCategoryId: this.data.filterCategoryId === id ? '' : id })
+    this._dataVersion = app.globalData.dataVersion
+    this.doLoad()
   },
 
   toggleFilter() { this.setData({ showFilter: !this.data.showFilter }) },
-
   onAddItem() { wx.navigateTo({ url: '/pages/addItem/addItem' }) },
-
   onItemTap(e) { wx.navigateTo({ url: `/pages/detail/detail?id=${e.currentTarget.dataset.id}` }) }
 })

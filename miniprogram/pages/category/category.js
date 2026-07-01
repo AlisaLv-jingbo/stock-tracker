@@ -1,5 +1,5 @@
 // pages/category/category.js - 我的（用户信息 + 分类管理）
-const { categoryApi, itemApi } = require('../../utils/cloud')
+const { categoryApi, itemApi, uploadImage } = require('../../utils/cloud')
 const { showConfirm, showSuccess } = require('../../utils/util')
 const app = getApp()
 
@@ -45,15 +45,20 @@ Page({
     this.setData({ openid: openid || '', userInfo: userInfo || null, isLoggedIn: !!userInfo })
   },
 
-  onGetUserInfo(e) {
-    if (e.detail.userInfo) {
-      const userInfo = e.detail.userInfo
-      wx.setStorageSync('userInfo', userInfo)
-      this.setData({ userInfo, isLoggedIn: true })
-      showSuccess('登录成功')
-    } else {
-      wx.showToast({ title: '登录失败', icon: 'none' })
-    }
+  onLogin() {
+    wx.getUserProfile({
+      desc: '用于展示用户头像和昵称',
+      success: (res) => {
+        const userInfo = res.userInfo
+        wx.setStorageSync('userInfo', userInfo)
+        this.setData({ userInfo, isLoggedIn: true })
+        showSuccess('登录成功')
+      },
+      fail: (err) => {
+        console.error('获取用户信息失败', err)
+        wx.showToast({ title: '登录失败', icon: 'none' })
+      }
+    })
   },
 
   onLogout() {
@@ -148,6 +153,25 @@ Page({
 
   onNameInput(e) { this.setData({ editName: e.detail.value }) },
   onSelectIcon(e) { this.setData({ editIcon: e.currentTarget.dataset.icon }) },
+  onUploadIcon() {
+    wx.chooseImage({
+      count: 1,
+      sizeType: ['compressed'],
+      sourceType: ['album', 'camera'],
+      success: async (res) => {
+        const filePath = res.tempFilePaths[0]
+        wx.showLoading({ title: '上传中...' })
+        try {
+          const fileId = await uploadImage(filePath)
+          this.setData({ editIcon: fileId })
+          wx.hideLoading()
+        } catch (err) {
+          wx.hideLoading()
+          wx.showToast({ title: '上传失败', icon: 'none' })
+        }
+      }
+    })
+  },
   onCloseDialog() { this.setData({ showDialog: false }) },
 
   onRemindDaysChange(e) {

@@ -5,6 +5,32 @@ cloud.init()
 const db = cloud.database()
 const _ = db.command
 
+// 工具函数
+function formatDate(date) {
+  const d = new Date(date)
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function diffDays(dateStr) {
+  if (!dateStr) return null
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const target = new Date(dateStr)
+  return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+}
+
+function calcStatus(expiryDate, remindDays) {
+  if (!expiryDate) return 'normal'
+  if (remindDays === -1) return 'normal'
+  const days = diffDays(expiryDate)
+  if (days < 0) return 'expired'
+  if (days <= remindDays) return 'warning'
+  return 'normal'
+}
+
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext()
   const openid = wxContext.OPENID
@@ -12,12 +38,11 @@ exports.main = async (event, context) => {
 
   try {
     switch (action) {
-      // 获取物品列表（支持搜索和筛选）
+      // 获取物品列表（支持搜索、筛选、按 createTime 分页）
       case 'list': {
-        const { keyword, categoryId, status, page = 1, pageSize = 20 } = params || {}
+        const { keyword, categoryId, status, lastTime, pageSize = 999 } = event
         let query = { openid }
 
-        // 关键字搜索
         if (keyword) {
           query.name = db.RegExp({
             regexp: keyword,
@@ -25,48 +50,71 @@ exports.main = async (event, context) => {
           })
         }
 
-        // 按小类筛选
         if (categoryId) {
           query.categoryId = categoryId
         }
 
-        // 按过期状态筛选
         if (status) {
-          const today = new Date()
-          today.setHours(0, 0, 0, 0)
-          const thirtyDaysLater = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)
-          
-          if (status === 'expired') {
-            query.expiryDate = _.lt(formatDate(today))
-          } else if (status === 'warning') {
-            query.expiryDate = _.gte(formatDate(today)).and(_.lte(formatDate(thirtyDaysLater)))
-          } else if (status === 'normal') {
-            query.expiryDate = _.gt(formatDate(thirtyDaysLater))
-          }
+          // 按状态筛选：一次拉取，前端过滤（兼容 remindDays）
+          // 但先过滤其他条件
         }
 
-        const countResult = await db.collection('items').where(query).count()
-        const total = countResult.total
+        // 时间戳分页：拉取比 lastTime 更早的数据
+        if (lastTime) {
+          query.createTime = _.lt(lastTime)
+        }
 
-        const res = await db.collection('items')
-          .where(query)
-          .orderBy('createTime', 'desc')
-          .skip((page - 1) * pageSize)
-          .limit(pageSize)
-          .get()
+        let res = null
+        let total = 0
+
+        if (status) {
+          // 有状态筛选：先拉取该用户所有符合其他条件的数据，再按 remindDays 过滤
+          let allQuery = { openid }
+          if (keyword) allQuery.name = query.name
+          if (categoryId) allQuery.categoryId = categoryId
+
+          const allRes = await db.collection('items')
+            .where(allQuery)
+            .orderBy('createTime', 'desc')
+            .get()
+
+          const statusMap = { expired: [], warning: [], normal: [] }
+          allRes.data.forEach(item => {
+            const remindDays = item.remindDays !== undefined ? item.remindDays : 30
+            const s = calcStatus(item.expiryDate, remindDays)
+            statusMap[s] && statusMap[s].push(item)
+          })
+
+          const filtered = statusMap[status] || []
+          total = filtered.length
+
+          // 按 lastTime 继续分页
+          let paged = filtered
+          if (lastTime) {
+            paged = filtered.filter(item => item.createTime && item.createTime < lastTime)
+          }
+          res = paged.slice(0, pageSize)
+        } else {
+          const countResult = await db.collection('items').where(query).count()
+          total = countResult.total
+
+          res = (await db.collection('items')
+            .where(query)
+            .orderBy('createTime', 'desc')
+            .limit(pageSize)
+            .get()).data
+        }
 
         return {
           code: 0,
           data: {
-            list: res.data,
+            list: res,
             total,
-            page,
             pageSize
           }
         }
       }
 
-      // 获取单个物品
       case 'get': {
         const res = await db.collection('items').doc(id).get()
         return {
@@ -75,8 +123,8 @@ exports.main = async (event, context) => {
         }
       }
 
-      // 添加物品
       case 'add': {
+        if (data.remindDays === undefined) data.remindDays = 30
         const res = await db.collection('items').add({
           data: {
             ...data,
@@ -91,7 +139,6 @@ exports.main = async (event, context) => {
         }
       }
 
-      // 更新物品
       case 'update': {
         await db.collection('items').doc(id).update({
           data: {
@@ -105,7 +152,6 @@ exports.main = async (event, context) => {
         }
       }
 
-      // 删除物品
       case 'remove': {
         await db.collection('items').doc(id).remove()
         return {
@@ -114,20 +160,11 @@ exports.main = async (event, context) => {
         }
       }
 
-      // 统计信息
       case 'statistics': {
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-        const thirtyDaysLater = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)
-        const todayStr = formatDate(today)
-        const thirtyDaysLaterStr = formatDate(thirtyDaysLater)
-
-        // 获取所有物品
         const allItems = await db.collection('items')
           .where({ openid })
           .get()
 
-        // 获取所有分类
         const categories = await db.collection('categories')
           .where({ openid })
           .get()
@@ -135,41 +172,36 @@ exports.main = async (event, context) => {
         const items = allItems.data
         const totalCount = items.length
 
-        // 按过期状态统计
-        const expiredCount = items.filter(item => 
-          item.expiryDate && item.expiryDate < todayStr
-        ).length
+        let expiredCount = 0
+        let warningCount = 0
+        let normalCount = 0
 
-        const warningCount = items.filter(item => 
-          item.expiryDate && item.expiryDate >= todayStr && item.expiryDate <= thirtyDaysLaterStr
-        ).length
+        items.forEach(item => {
+          const remindDays = item.remindDays !== undefined ? item.remindDays : 30
+          const status = calcStatus(item.expiryDate, remindDays)
+          if (status === 'expired') expiredCount++
+          else if (status === 'warning') warningCount++
+          else normalCount++
+        })
 
-        const normalCount = items.filter(item => 
-          !item.expiryDate || item.expiryDate > thirtyDaysLaterStr
-        ).length
-
-        // 按大类统计
         const parentCategories = categories.data.filter(c => !c.parentId)
         const categoryStats = parentCategories.map(parent => {
-          // 找到该大类下的小类
           const subCategories = categories.data.filter(c => c.parentId === parent._id)
           const subIds = subCategories.map(s => s._id)
           
-          // 统计这些小类下的物品
           const categoryItems = items.filter(item => subIds.includes(item.categoryId))
-          const expiringItems = categoryItems.filter(item => 
-            item.expiryDate && item.expiryDate >= todayStr && item.expiryDate <= thirtyDaysLaterStr
-          )
-          const expiredItems = categoryItems.filter(item => 
-            item.expiryDate && item.expiryDate < todayStr
-          )
+          const expiringItems = categoryItems.filter(item => {
+            const remindDays = item.remindDays !== undefined ? item.remindDays : 30
+            const s = calcStatus(item.expiryDate, remindDays)
+            return s === 'expired' || s === 'warning'
+          })
 
           return {
             _id: parent._id,
             name: parent.name,
             icon: parent.icon || '📦',
             total: categoryItems.length,
-            warning: expiringItems.length + expiredItems.length
+            warning: expiringItems.length
           }
         })
 
@@ -195,13 +227,4 @@ exports.main = async (event, context) => {
       message: err.message || '操作失败'
     }
   }
-}
-
-// 工具函数
-function formatDate(date) {
-  const d = new Date(date)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
 }
